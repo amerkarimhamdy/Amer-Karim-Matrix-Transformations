@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-matrix-transformations",
+  "version": "1.0.0",
+  "description": "2 by 2 matrices as transformations of the plane: where points land, the area scale factor, the inverse, and what the matrix does - an Arabic maths study tool by Amer Karim",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["maths", "matrices", "transformations", "determinant", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
