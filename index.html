@@ -231,11 +231,11 @@
       chart.appendChild(ax); chart.appendChild(ay);
     }
 
-    function shape(points, color, dash, close) {
-      var el = document.createElementNS(NS, close ? 'polygon' : 'polyline');
+    function shape(points, stroke, fill, dash) {
+      var el = document.createElementNS(NS, 'polygon');
       el.setAttribute('points', points.map(function (p) { return X(p[0]) + ',' + Y(p[1]); }).join(' '));
-      el.setAttribute('fill', close ? color.replace(')', ',.14)').replace('rgb', 'rgba') : 'none');
-      el.setAttribute('stroke', color);
+      el.setAttribute('fill', fill);
+      el.setAttribute('stroke', stroke);
       el.setAttribute('stroke-width', '2.2');
       if (dash) el.setAttribute('stroke-dasharray', dash);
       chart.appendChild(el);
@@ -244,11 +244,11 @@
     grid();
     var square = MatrixTransform.unitSquare;
     var tri = MatrixTransform.triangle;
-    shape(square, 'rgba(141,127,153,1)', '5 4', true);
-    shape(tri, 'rgba(155,122,208,1)', '5 4', true);
+    shape(square, 'rgba(141,127,153,.85)', 'rgba(141,127,153,.10)', '5 4');
+    shape(tri, 'rgba(155,122,208,.85)', 'rgba(155,122,208,.10)', '5 4');
     try {
-      shape(MatrixTransform.transformShape(m, square), 'rgb(194,100,143)', null, true);
-      shape(MatrixTransform.transformShape(m, tri), 'rgb(125,155,208)', null, true);
+      shape(MatrixTransform.transformShape(m, square), '#c2648f', 'rgba(194,100,143,.20)', null);
+      shape(MatrixTransform.transformShape(m, tri), '#7d9bd0', 'rgba(125,155,208,.20)', null);
       note3.textContent = 'المربع الوحدي مساحته 1، وبعد التحويل مساحته ' + fmt(MatrixTransform.areaScale(m)) + '.';
       note3.className = 'msg good';
     } catch (err) {
