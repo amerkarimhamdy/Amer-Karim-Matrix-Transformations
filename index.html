@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · المصفوفات كتحويلات في المستوى</title>
+<meta name="description" content="مصفوفة 2×2 كتحويل: مكان النقطة بعد التحويل، ومحدد المصفوفة كمعامل مساحة، والمعكوس، ونوع التحويل، ورسم للشكل قبل وبعد.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#4b3d57; --dim:#8d7f99; --pink:#c2648f; --lilac:#9b7ad0; --line:rgba(196,160,205,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #fbe0ee 0%, rgba(251,224,238,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #e6dcfb 0%, rgba(230,220,251,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #e3f0fd 0%, rgba(227,240,253,0) 65%),
+      linear-gradient(180deg, #fffafd 0%, #f8f3fe 52%, #f4f8ff 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:860px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--pink); }
+  .sub { margin:0 auto; max-width:660px; color:var(--dim); font-size:14.5px; }
+  main { max-width:860px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(150,116,176,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number], select {
+    font-family:inherit; font-size:15px; color:var(--ink); background:rgba(255,255,255,.8);
+    border:1px solid var(--line); border-radius:14px; padding:10px 13px; width:110px;
+  }
+  select { width:190px; }
+  input[type=number]:focus, select:focus { outline:2px solid rgba(194,100,143,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:640px) { .out { grid-template-columns:1fr 1fr; } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:17px; color:#5d4b6b; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--pink); font-weight:600; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#6f8f76; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; }
+  th, td { border-bottom:1px solid rgba(196,160,205,.22); padding:8px 6px; text-align:right; }
+  th { color:var(--dim); font-weight:600; font-size:12.5px; }
+  td.num { direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, monospace; }
+  .chart { width:100%; height:auto; margin-top:12px; display:block; }
+  footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· المصفوفات كتحويلات</span></h1>
+  <p class="sub">المصفوفة 2×2 بتحرك كل نقطة في المستوى. الصفحة بتوريك فين النقطة بتروح، ومحدد المصفوفة كمعامل للمساحة، والمعكوس، ونوع التحويل، ورسم للشكل قبل وبعد.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. المصفوفة وتحويلها</h2>
+    <p class="hint">المصفوفة <span class="ltr">[[a, b], [c, d]]</span> بتحول النقطة <span class="ltr">(x, y)</span> إلى <span class="ltr">(a x + b y, c x + d y)</span>.</p>
+    <div class="row">
+      <span class="field"><label for="preset">تحويل جاهز</label><select id="preset"></select></span>
+      <span class="field"><label for="ma">a</label><input type="number" id="ma" value="0" step="1"></span>
+      <span class="field"><label for="mb">b</label><input type="number" id="mb" value="-1" step="1"></span>
+      <span class="field"><label for="mc">c</label><input type="number" id="mc" value="1" step="1"></span>
+      <span class="field"><label for="md">d</label><input type="number" id="md" value="0" step="1"></span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="field"><label for="px">x</label><input type="number" id="px" value="2" step="1"></span>
+      <span class="field"><label for="py">y</label><input type="number" id="py" value="1" step="1"></span>
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">النقطة بعد التحويل</div><div class="v" id="ptOut">-</div></div>
+      <div class="cell"><div class="k">المحدد</div><div class="v" id="detOut">-</div></div>
+      <div class="cell"><div class="k">معامل المساحة</div><div class="v" id="areaOut">-</div></div>
+      <div class="cell"><div class="k">نوع التحويل</div><div class="v" id="kindOut">-</div></div>
+    </div>
+    <div class="msg" id="note"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. المعكوس</h2>
+    <p class="hint">لو المحدد مش صفر، للمصفوفة معكوس بيرجع كل نقطة لمكانها.</p>
+    <div class="out">
+      <div class="cell"><div class="k">المعكوس</div><div class="v" id="invOut">-</div></div>
+      <div class="cell"><div class="k">النقطة رجعت لـ</div><div class="v" id="backOut">-</div></div>
+    </div>
+    <div class="msg" id="note2"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣. الشكل قبل وبعد</h2>
+    <p class="hint">المربع الوحدي (متقطع) والمثلث، وبعد التحويل (بالوردي).</p>
+    <svg class="chart" id="chart" viewBox="0 0 640 360" role="img" aria-label="رسم للمربع الوحدي والمثلث قبل التحويل وبعده"></svg>
+    <table>
+      <thead><tr><th>الرأس</th><th>قبل</th><th>بعد</th></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="msg" id="note3"></div>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  var preset = document.getElementById('preset');
+  var ma = document.getElementById('ma'), mb = document.getElementById('mb');
+  var mc = document.getElementById('mc'), md = document.getElementById('md');
+  var px = document.getElementById('px'), py = document.getElementById('py');
+  var ptOut = document.getElementById('ptOut'), detOut = document.getElementById('detOut');
+  var areaOut = document.getElementById('areaOut'), kindOut = document.getElementById('kindOut');
+  var note = document.getElementById('note');
+  var invOut = document.getElementById('invOut'), backOut = document.getElementById('backOut');
+  var note2 = document.getElementById('note2');
+  var chart = document.getElementById('chart');
+  var tableBody = document.getElementById('tableBody');
+  var note3 = document.getElementById('note3');
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function fmt(v) {
+    if (Object.is(v, -0)) v = 0;
+    if (Number.isInteger(v)) return String(v);
+    return String(Number(v.toFixed(4)));
+  }
+
+  function matrix() {
+    return [Number(ma.value), Number(mb.value), Number(mc.value), Number(md.value)];
+  }
+
+  function pair(p) { return '(' + fmt(p[0]) + ', ' + fmt(p[1]) + ')'; }
+
+  function show() {
+    var m = matrix();
+    try {
+      var p = MatrixTransform.apply(m, [Number(px.value), Number(py.value)]);
+      var det = MatrixTransform.determinant(m);
+      var kind = MatrixTransform.classify(m);
+      ptOut.innerHTML = '<b>' + pair(p) + '</b>';
+      detOut.innerHTML = '<b>' + fmt(det) + '</b>';
+      areaOut.innerHTML = '<b>' + fmt(MatrixTransform.areaScale(m)) + '</b> ×';
+      kindOut.textContent = kind.kind === 'rotation' || kind.kind === 'reflection'
+        ? kind.label + ' (' + fmt(kind.angle) + '°)'
+        : kind.label;
+      note.textContent = 'المساحة بتتضرب في ' + fmt(MatrixTransform.areaScale(m)) + '، والنقطة ' + pair([Number(px.value), Number(py.value)]) + ' بتروح لـ ' + pair(p) + '.';
+      note.className = 'msg good';
+    } catch (err) {
+      ptOut.textContent = detOut.textContent = areaOut.textContent = kindOut.textContent = '-';
+      note.textContent = err.message;
+      note.className = 'msg bad';
+    }
+    showInverse(m);
+    draw(m);
+    fillTable(m);
+  }
+
+  function showInverse(m) {
+    try {
+      var inv = MatrixTransform.inverse(m);
+      var p = MatrixTransform.apply(m, [Number(px.value), Number(py.value)]);
+      var back = MatrixTransform.apply(inv, p);
+      invOut.innerHTML = '<b>[[' + fmt(inv[0]) + ', ' + fmt(inv[1]) + '], [' + fmt(inv[2]) + ', ' + fmt(inv[3]) + ']]</b>';
+      backOut.innerHTML = '<b>' + pair(back) + '</b>';
+      note2.textContent = 'المعكوس بيرجع النقطة ' + pair(p) + ' لـ ' + pair(back) + '.';
+      note2.className = 'msg good';
+    } catch (err) {
+      invOut.textContent = backOut.textContent = '-';
+      note2.textContent = err.message;
+      note2.className = 'msg bad';
+    }
+  }
+
+  function fillTable(m) {
+    tableBody.textContent = '';
+    var before = MatrixTransform.unitSquare;
+    var after;
+    try {
+      after = MatrixTransform.transformShape(m, before);
+    } catch (err) {
+      return;
+    }
+    before.forEach(function (p, i) {
+      var tr = document.createElement('tr');
+      var a = document.createElement('td'); a.className = 'num'; a.textContent = pair(p);
+      var b = document.createElement('td'); b.className = 'num'; b.textContent = pair(after[i]);
+      var head = document.createElement('td'); head.textContent = 'رأس ' + (i + 1);
+      tr.appendChild(head); tr.appendChild(a); tr.appendChild(b);
+      tableBody.appendChild(tr);
+    });
+  }
+
+  function draw(m) {
+    while (chart.firstChild) chart.removeChild(chart.firstChild);
+    var W = 640, H = 360, cx = W / 2, cy = H / 2, scale = 46;
+    function X(x) { return cx + x * scale; }
+    function Y(y) { return cy - y * scale; }
+
+    function grid() {
+      for (var i = -6; i <= 6; i += 1) {
+        var v = document.createElementNS(NS, 'line');
+        v.setAttribute('x1', X(i)); v.setAttribute('y1', 0);
+        v.setAttribute('x2', X(i)); v.setAttribute('y2', H);
+        v.setAttribute('stroke', 'rgba(196,160,205,.18)');
+        var h = document.createElementNS(NS, 'line');
+        h.setAttribute('x1', 0); h.setAttribute('y1', Y(i));
+        h.setAttribute('x2', W); h.setAttribute('y2', Y(i));
+        h.setAttribute('stroke', 'rgba(196,160,205,.18)');
+        chart.appendChild(v); chart.appendChild(h);
+      }
+      var ax = document.createElementNS(NS, 'line');
+      ax.setAttribute('x1', 0); ax.setAttribute('y1', Y(0));
+      ax.setAttribute('x2', W); ax.setAttribute('y2', Y(0));
+      ax.setAttribute('stroke', 'rgba(141,127,153,.5)');
+      var ay = document.createElementNS(NS, 'line');
+      ay.setAttribute('x1', X(0)); ay.setAttribute('y1', 0);
+      ay.setAttribute('x2', X(0)); ay.setAttribute('y2', H);
+      ay.setAttribute('stroke', 'rgba(141,127,153,.5)');
+      chart.appendChild(ax); chart.appendChild(ay);
+    }
+
+    function shape(points, color, dash, close) {
+      var el = document.createElementNS(NS, close ? 'polygon' : 'polyline');
+      el.setAttribute('points', points.map(function (p) { return X(p[0]) + ',' + Y(p[1]); }).join(' '));
+      el.setAttribute('fill', close ? color.replace(')', ',.14)').replace('rgb', 'rgba') : 'none');
+      el.setAttribute('stroke', color);
+      el.setAttribute('stroke-width', '2.2');
+      if (dash) el.setAttribute('stroke-dasharray', dash);
+      chart.appendChild(el);
+    }
+
+    grid();
+    var square = MatrixTransform.unitSquare;
+    var tri = MatrixTransform.triangle;
+    shape(square, 'rgba(141,127,153,1)', '5 4', true);
+    shape(tri, 'rgba(155,122,208,1)', '5 4', true);
+    try {
+      shape(MatrixTransform.transformShape(m, square), 'rgb(194,100,143)', null, true);
+      shape(MatrixTransform.transformShape(m, tri), 'rgb(125,155,208)', null, true);
+      note3.textContent = 'المربع الوحدي مساحته 1، وبعد التحويل مساحته ' + fmt(MatrixTransform.areaScale(m)) + '.';
+      note3.className = 'msg good';
+    } catch (err) {
+      note3.textContent = err.message;
+      note3.className = 'msg bad';
+    }
+  }
+
+  function fillPresets() {
+    MatrixTransform.presets.forEach(function (p) {
+      var option = document.createElement('option');
+      option.value = p.key;
+      option.textContent = p.label;
+      preset.appendChild(option);
+    });
+    preset.value = 'rot90';
+  }
+
+  function applyPreset() {
+    var p = MatrixTransform.byKey(preset.value);
+    ma.value = p.m[0]; mb.value = p.m[1]; mc.value = p.m[2]; md.value = p.m[3];
+    show();
+  }
+
+  preset.addEventListener('change', applyPreset);
+  [ma, mb, mc, md, px, py].forEach(function (el) { el.addEventListener('input', show); });
+
+  fillPresets();
+  show();
+})();
+</script>
+</body>
+</html>
